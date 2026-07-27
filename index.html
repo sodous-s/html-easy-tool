@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>零代码HTML编辑器 · 专业版</title>
+    <!-- 使用Font Awesome图标库提升视觉效果 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --bg: #f4f6f9;
+            --surface: #ffffff;
+            --border: #e9ecef;
+            --text: #212529;
+            --text-secondary: #6c757d;
+            --primary: #4c6ef5;
+            --primary-hover: #4263eb;
+            --danger: #e03131;
+            --radius: 12px;
+            --radius-sm: 8px;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #f0f4ff 0%, #f8f9ff 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .editor-container {
+            width: 100%;
+            max-width: 1100px;
+            background: var(--surface);
+            border-radius: 24px;
+            box-shadow: var(--shadow), 0 20px 50px rgba(0, 20, 50, 0.08);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            max-height: 92vh;
+            border: 1px solid #f0f0f0;
+        }
+
+        /* 头部 */
+        .header {
+            padding: 18px 28px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            flex-wrap: wrap;
+            background: #fafbfc;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            font-size: 1.3rem;
+            color: var(--text);
+        }
+        .brand .logo-icon {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, #4c6ef5, #748ffc);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 1.3rem;
+        }
+        .actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .btn {
+            padding: 10px 18px;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all var(--transition);
+            background: #f1f3f5;
+            color: #333;
+        }
+        .btn i {
+            font-size: 0.95rem;
+        }
+        .btn:hover {
+            background: #e9ecef;
+            transform: translateY(-1px);
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(76, 110, 245, 0.3);
+        }
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+        .btn-accent {
+            background: #20c997;
+            color: #fff;
+        }
+        .btn-accent:hover {
+            background: #12b886;
+        }
+
+        /* 工具栏面板 */
+        .toolbar-panel {
+            padding: 10px 20px;
+            background: #ffffff;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            overflow-x: auto;
+        }
+        .tool-group {
+            display: flex;
+            gap: 2px;
+            padding: 0 8px;
+            border-right: 1px solid #f0f0f0;
+            align-items: center;
+        }
+        .tool-group:last-child {
+            border-right: none;
+        }
+        .tool-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 6px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            color: #495057;
+            font-size: 0.95rem;
+            transition: all var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        .tool-btn i {
+            font-size: 0.9rem;
+        }
+        .tool-btn:hover {
+            background: #f1f3f5;
+            color: #212529;
+        }
+        .tool-btn:active,
+        .tool-btn.active {
+            background: #e7f5ff;
+            color: var(--primary);
+        }
+        select.tool-select {
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1px solid #e9ecef;
+            font-size: 0.85rem;
+            background: #fff;
+            cursor: pointer;
+            color: #333;
+            outline: none;
+        }
+        input[type="color"] {
+            width: 30px;
+            height: 30px;
+            border: 1px solid #e9ecef;
+            border-radius: 6px;
+            cursor: pointer;
+            background: #fff;
+            padding: 2px;
+        }
+
+        /* 编辑区 */
+        .editor-area {
+            flex: 1;
+            padding: 32px 48px;
+            outline: none;
+            font-size: 1.05rem;
+            line-height: 1.9;
+            color: #2c3e50;
+            overflow-y: auto;
+            background: #ffffff;
+            word-break: break-word;
+            transition: background 0.2s;
+        }
+        .editor-area:focus {
+            background: #fefefe;
+        }
+        .editor-area h1,
+        .editor-area h2,
+        .editor-area h3 {
+            color: #1a1a1a;
+            font-weight: 700;
+        }
+        .editor-area h1 {
+            font-size: 2.2rem;
+            margin: 0.5em 0 0.3em;
+        }
+        .editor-area h2 {
+            font-size: 1.7rem;
+            margin: 0.5em 0 0.3em;
+        }
+        .editor-area h3 {
+            font-size: 1.3rem;
+            margin: 0.4em 0 0.2em;
+        }
+        .editor-area p {
+            margin: 0.7em 0;
+        }
+        .editor-area blockquote {
+            border-left: 4px solid #4c6ef5;
+            padding: 12px 20px;
+            margin: 1em 0;
+            background: #f8f9ff;
+            border-radius: 0 8px 8px 0;
+            color: #3b3b3b;
+            font-style: italic;
+        }
+        .editor-area pre {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 12px;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-size: 0.9rem;
+            overflow-x: auto;
+        }
+        .editor-area ul,
+        .editor-area ol {
+            padding-left: 1.8em;
+        }
+        .editor-area img {
+            max-width: 100%;
+            border-radius: 8px;
+            margin: 8px 0;
+        }
+        .editor-area table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 12px 0;
+        }
+        .editor-area td,
+        .editor-area th {
+            border: 1px solid #dee2e6;
+            padding: 10px 15px;
+        }
+
+        /* 代码视图面板 (默认隐藏) */
+        .code-panel {
+            display: none;
+            flex: 1;
+            position: relative;
+        }
+        .code-panel.active {
+            display: flex;
+            flex-direction: column;
+        }
+        .code-panel textarea {
+            flex: 1;
+            width: 100%;
+            border: none;
+            resize: none;
+            padding: 24px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            background: #1e293b;
+            color: #e2e8f0;
+            line-height: 1.7;
+            outline: none;
+        }
+        .editor-area.hidden {
+            display: none;
+        }
+
+        /* 状态栏 */
+        .status-bar {
+            padding: 10px 24px;
+            border-top: 1px solid var(--border);
+            background: #fafbfc;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+        .mode-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+        .mode-visual {
+            background: #e7f5ff;
+            color: #1971c2;
+        }
+        .mode-code {
+            background: #fff3bf;
+            color: #f08c00;
+        }
+
+        @media (max-width: 700px) {
+            .editor-area {
+                padding: 20px 20px;
+            }
+            .toolbar-panel {
+                gap: 2px;
+            }
+            .btn {
+                padding: 8px 12px;
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="editor-container">
+        <!-- 头部 -->
+        <div class="header">
+            <div class="brand">
+                <div class="logo-icon"><i class="fas fa-feather-alt"></i></div>
+                <span>零代码HTML编辑器</span>
+            </div>
+            <div class="actions">
+                <button class="btn" id="toggleCodeBtn" title="切换代码视图"><i class="fas fa-code"></i> 代码</button>
+                <button class="btn" id="previewBtn"><i class="fas fa-eye"></i> 预览</button>
+                <button class="btn btn-primary" id="exportBtn"><i class="fas fa-download"></i> 导出HTML</button>
+            </div>
+        </div>
+
+        <!-- 工具栏 -->
+        <div class="toolbar-panel" id="toolbar">
+            <div class="tool-group">
+                <button class="tool-btn" data-cmd="undo" title="撤销"><i class="fas fa-undo"></i></button>
+                <button class="tool-btn" data-cmd="redo" title="重做"><i class="fas fa-redo"></i></button>
+            </div>
+            <div class="tool-group">
+                <button class="tool-btn" data-cmd="bold" title="加粗"><b>B</b></button>
+                <button class="tool-btn" data-cmd="italic" title="斜体"><i>I</i></button>
+                <button class="tool-btn" data-cmd="underline" title="下划线"><u>U</u></button>
+                <button class="tool-btn" data-cmd="strikeThrough" title="删除线"><s>S</s></button>
+            </div>
+            <div class="tool-group">
+                <select class="tool-select" id="formatSelect">
+                    <option value="">📄 正文</option>
+                    <option value="h1">📰 大标题</option>
+                    <option value="h2">📋 中标题</option>
+                    <option value="h3">📌 小标题</option>
+                    <option value="pre">💻 代码块</option>
+                    <option value="blockquote">💬 引用</option>
+                </select>
+            </div>
+            <div class="tool-group">
+                <button class="tool-btn" data-cmd="justifyLeft" title="左对齐"><i class="fas fa-align-left"></i></button>
+                <button class="tool-btn" data-cmd="justifyCenter" title="居中"><i class="fas fa-align-center"></i></button>
+                <button class="tool-btn" data-cmd="justifyRight" title="右对齐"><i class="fas fa-align-right"></i></button>
+            </div>
+            <div class="tool-group">
+                <button class="tool-btn" data-cmd="insertUnorderedList" title="无序列表"><i class="fas fa-list-ul"></i></button>
+                <button class="tool-btn" data-cmd="insertOrderedList" title="有序列表"><i class="fas fa-list-ol"></i></button>
+                <button class="tool-btn" id="indentBtn" title="增加缩进"><i class="fas fa-indent"></i></button>
+                <button class="tool-btn" id="outdentBtn" title="减少缩进"><i class="fas fa-outdent"></i></button>
+            </div>
+            <div class="tool-group">
+                <button class="tool-btn" id="linkBtn" title="插入链接"><i class="fas fa-link"></i></button>
+                <button class="tool-btn" id="imageBtn" title="插入图片"><i class="fas fa-image"></i></button>
+                <button class="tool-btn" id="tableBtn" title="插入表格"><i class="fas fa-table"></i></button>
+                <button class="tool-btn" id="hrBtn" title="分割线"><i class="fas fa-minus"></i></button>
+            </div>
+            <div class="tool-group">
+                <input type="color" id="fgColor" value="#2c3e50" title="文字颜色">
+                <input type="color" id="bgColor" value="#ffffff" title="背景色">
+                <button class="tool-btn" data-cmd="removeFormat" title="清除格式"><i class="fas fa-eraser"></i></button>
+            </div>
+        </div>
+
+        <!-- 编辑区域 -->
+        <div class="editor-area" id="editorArea" contenteditable="true" spellcheck="false">
+            <h1>🎨 欢迎使用零代码编辑器</h1>
+            <p>这个工具让你<strong>完全不用写代码</strong>，就能做出专业的HTML网页。</p>
+            <p>所有操作都和 Word 一样简单：</p>
+            <ul>
+                <li><strong>选中文字</strong> → 点击上方按钮调整格式</li>
+                <li><strong>插入图片、链接、表格</strong> → 一键搞定</li>
+                <li>还能切换到<em>代码视图</em>查看HTML源码（可选）</li>
+            </ul>
+            <blockquote>✨ 完成后点击 <strong>“导出HTML”</strong> 即可下载网页文件，或者直接 <strong>预览</strong> 效果。</blockquote>
+            <p>现在，试试删除这些文字，开始你的创作吧！</p>
+        </div>
+
+        <!-- 代码视图面板 (隐藏) -->
+        <div class="code-panel" id="codePanel">
+            <textarea id="codeArea" spellcheck="false"></textarea>
+        </div>
+
+        <!-- 状态栏 -->
+        <div class="status-bar">
+            <div>
+                <span id="modeIndicator" class="mode-badge mode-visual">可视化编辑</span>
+            </div>
+            <span id="wordCount">0 字符</span>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // 元素引用
+            const editorArea = document.getElementById('editorArea');
+            const codePanel = document.getElementById('codePanel');
+            const codeArea = document.getElementById('codeArea');
+            const toggleCodeBtn = document.getElementById('toggleCodeBtn');
+            const modeIndicator = document.getElementById('modeIndicator');
+            const wordCount = document.getElementById('wordCount');
+            const formatSelect = document.getElementById('formatSelect');
+            const fgColor = document.getElementById('fgColor');
+            const bgColor = document.getElementById('bgColor');
+
+            let isCodeView = false;
+
+            // 更新字数
+            function updateWordCount() {
+                const text = isCodeView ? codeArea.value : editorArea.innerText;
+                const count = text.replace(/\s/g, '').length;
+                wordCount.textContent = count + ' 字符';
+            }
+
+            // 可视化 -> 代码
+            function visualToCode() {
+                let html = editorArea.innerHTML;
+                // 简单美化
+                html = html.replace(/<(h[1-3]|p|div|ul|ol|li|blockquote|table|tr|pre|hr)/gi, '\n<$1');
+                codeArea.value = `<!DOCTYPE html>\n<html lang="zh-CN">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n  <title>我的网页</title>\n  <style>\n    body { font-family: system-ui, sans-serif; max-width: 800px; margin: 40px auto; padding: 0 20px; line-height: 1.8; color: #333; }\n    h1 { font-size: 2rem; } h2 { font-size: 1.6rem; } blockquote { border-left: 4px solid #4c6ef5; padding: 8px 20px; background: #f8f9ff; margin: 1em 0; } img { max-width: 100%; border-radius: 8px; } table { border-collapse: collapse; width: 100%; } td, th { border: 1px solid #ddd; padding: 8px 12px; }\n  </style>\n</head>\n<body>\n${html}\n</body>\n</html>`;
+            }
+
+            // 代码 -> 可视化
+            function codeToVisual() {
+                let code = codeArea.value;
+                const bodyMatch = code.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
+                editorArea.innerHTML = bodyMatch ? bodyMatch[1].trim() : code;
+            }
+
+            // 切换视图
+            function toggleView() {
+                if (isCodeView) {
+                    codeToVisual();
+                    codePanel.classList.remove('active');
+                    editorArea.classList.remove('hidden');
+                    modeIndicator.textContent = '可视化编辑';
+                    modeIndicator.className = 'mode-badge mode-visual';
+                    toggleCodeBtn.innerHTML = '<i class="fas fa-code"></i> 代码';
+                } else {
+                    visualToCode();
+                    editorArea.classList.add('hidden');
+                    codePanel.classList.add('active');
+                    modeIndicator.textContent = '代码编辑';
+                    modeIndicator.className = 'mode-badge mode-code';
+                    toggleCodeBtn.innerHTML = '<i class="fas fa-pen"></i> 可视化';
+                }
+                isCodeView = !isCodeView;
+                updateWordCount();
+                if (!isCodeView) editorArea.focus();
+            }
+
+            toggleCodeBtn.addEventListener('click', toggleView);
+
+            // 工具栏命令
+            document.querySelectorAll('.tool-btn[data-cmd]').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    if (isCodeView) return alert('请先切换到可视化模式');
+                    const cmd = this.getAttribute('data-cmd');
+                    document.execCommand(cmd, false, null);
+                    editorArea.focus();
+                    updateWordCount();
+                    updateToolbarState();
+                });
+            });
+
+            // 格式下拉
+            formatSelect.addEventListener('change', function() {
+                if (isCodeView) { this.value = ''; return; }
+                const val = this.value;
+                if (val === 'pre') {
+                    document.execCommand('insertHTML', false, '<pre><code>代码块</code></pre>');
+                } else if (val === 'blockquote') {
+                    document.execCommand('formatBlock', false, 'blockquote');
+                } else if (val) {
+                    document.execCommand('formatBlock', false, val);
+                } else {
+                    document.execCommand('formatBlock', false, 'p');
+                }
+                editorArea.focus();
+                updateWordCount();
+                this.value = '';
+            });
+
+            // 颜色
+            fgColor.addEventListener('input', function() {
+                if (isCodeView) return;
+                document.execCommand('foreColor', false, this.value);
+                editorArea.focus();
+            });
+            bgColor.addEventListener('input', function() {
+                if (isCodeView) return;
+                document.execCommand('hiliteColor', false, this.value);
+                editorArea.focus();
+            });
+
+            // 插入链接
+            document.getElementById('linkBtn').addEventListener('click', function() {
+                if (isCodeView) return alert('请先切换到可视化模式');
+                const url = prompt('链接地址 (https://...)', 'https://');
+                if (url) {
+                    const text = window.getSelection().toString() || url;
+                    document.execCommand('insertHTML', false, `<a href="${url}" target="_blank">${text}</a>`);
+                    updateWordCount();
+                }
+            });
+
+            // 插入图片
+            document.getElementById('imageBtn').addEventListener('click', function() {
+                if (isCodeView) return alert('请先切换到可视化模式');
+                const url = prompt('图片URL', 'https://');
+                if (url) {
+                    document.execCommand('insertHTML', false, `<img src="${url}" alt="图片" style="max-width:100%;border-radius:8px;">`);
+                    updateWordCount();
+                }
+            });
+
+            // 插入表格
+            document.getElementById('tableBtn').addEventListener('click', function() {
+                if (isCodeView) return alert('请先切换到可视化模式');
+                const r = prompt('行数', '3');
+                const c = prompt('列数', '3');
+                if (r && c) {
+                    let table = '<table><tbody>';
+                    for (let i = 0; i < parseInt(r); i++) {
+                        table += '<tr>';
+                        for (let j = 0; j < parseInt(c); j++) {
+                            table += i === 0 ? '<th>表头</th>' : '<td>内容</td>';
+                        }
+                        table += '</tr>';
+                    }
+                    table += '</tbody></table>';
+                    document.execCommand('insertHTML', false, table);
+                    updateWordCount();
+                }
+            });
+
+            // 分割线
+            document.getElementById('hrBtn').addEventListener('click', function() {
+                if (isCodeView) return;
+                document.execCommand('insertHorizontalRule', false, null);
+                updateWordCount();
+            });
+
+            // 缩进按钮
+            document.getElementById('indentBtn').addEventListener('click', function() {
+                if (isCodeView) return;
+                document.execCommand('indent', false, null);
+                editorArea.focus();
+            });
+            document.getElementById('outdentBtn').addEventListener('click', function() {
+                if (isCodeView) return;
+                document.execCommand('outdent', false, null);
+                editorArea.focus();
+            });
+
+            // 更新工具栏激活状态
+            function updateToolbarState() {
+                document.querySelectorAll('.tool-btn[data-cmd]').forEach(btn => {
+                    const cmd = btn.getAttribute('data-cmd');
+                    if (document.queryCommandState(cmd)) {
+                        btn.classList.add('active');
+                    } else {
+                        btn.classList.remove('active');
+                    }
+                });
+            }
+
+            // 预览
+            document.getElementById('previewBtn').addEventListener('click', function() {
+                let content;
+                if (isCodeView) {
+                    content = codeArea.value;
+                } else {
+                    visualToCode();
+                    content = codeArea.value;
+                }
+                const win = window.open('', '_blank');
+                if (win) {
+                    win.document.write(content);
+                    win.document.close();
+                } else {
+                    alert('请允许弹出窗口以预览');
+                }
+            });
+
+            // 导出
+            document.getElementById('exportBtn').addEventListener('click', function() {
+                let content;
+                if (isCodeView) {
+                    content = codeArea.value;
+                } else {
+                    visualToCode();
+                    content = codeArea.value;
+                }
+                const blob = new Blob([content], { type: 'text/html;charset=UTF-8' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = '我的网页.html';
+                a.click();
+                URL.revokeObjectURL(a.href);
+            });
+
+            // 编辑区事件监听
+            editorArea.addEventListener('input', () => {
+                if (!isCodeView) {
+                    updateWordCount();
+                    updateToolbarState();
+                }
+            });
+            editorArea.addEventListener('keyup', updateToolbarState);
+            editorArea.addEventListener('mouseup', updateToolbarState);
+            codeArea.addEventListener('input', updateWordCount);
+
+            // 初始化
+            updateWordCount();
+            updateToolbarState();
+        })();
+    </script>
+</body>
+</html>
